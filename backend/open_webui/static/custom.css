@@ -1,0 +1,57 @@
+/* اتاق بازرگانی ایران — accent #0f5dab. Open WebUI marks stay visible. */
+
+:root {
+	--chamber: #0f5dab;
+	--chamber-ink: #0c4d8c;
+	--chamber-deep: #0a3a66;
+	--chamber-soft: #e8f2fb;
+}
+
+body::before {
+	content: '';
+	position: fixed;
+	top: 0;
+	inset-inline: 0;
+	height: 4px;
+	background: var(--chamber);
+	z-index: 100;
+	pointer-events: none;
+}
+
+#auth-container {
+	background: linear-gradient(180deg, var(--chamber-soft) 0, transparent 280px);
+}
+
+.dark #auth-container {
+	background: linear-gradient(180deg, var(--chamber-deep) 0, transparent 280px);
+}
+
+#auth-login-card button[type='submit'] {
+	background-color: var(--chamber);
+	color: #fff;
+}
+
+#auth-login-card button[type='submit']:hover {
+	background-color: var(--chamber-ink);
+}
+
+button.bg-base-900,
+a.bg-base-900 {
+	background-color: var(--chamber) !important;
+	color: #fff !important;
+}
+
+button.bg-base-900:hover,
+a.bg-base-900:hover {
+	background-color: var(--chamber-ink) !important;
+}
+
+::selection {
+	background: var(--chamber);
+	color: #fff;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+	outline-color: var(--chamber);
+}
