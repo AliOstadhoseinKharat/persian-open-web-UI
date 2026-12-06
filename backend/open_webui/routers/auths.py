@@ -345,7 +345,7 @@ async def update_password(
             try:
                 success = await Auths.update_user_password_by_id(user.id, hashed, current_auth=auth, db=db)
             except ValueError:
-                raise HTTPException(409, 'Authentication changed. Please sign in again.') from None
+                raise HTTPException(409, 'اطلاعات ورود تغییر کرده است. لطفاً دوباره وارد شوید.') from None
             if success:
                 from open_webui.socket.main import disconnect_user_sessions
 
@@ -420,7 +420,7 @@ async def ldap_auth(
 ):
     # Security checks FIRST - before loading any config
     if not await Config.get('ldap.enable'):
-        raise HTTPException(400, detail='LDAP authentication is not enabled')
+        raise HTTPException(400, detail='ورود LDAP فعال نیست')
 
     if not ENABLE_PASSWORD_AUTH:
         raise HTTPException(
@@ -461,7 +461,7 @@ async def ldap_auth(
         )
     except Exception as e:
         log.error(f'TLS configuration error: {str(e)}')
-        raise HTTPException(400, detail='Failed to configure TLS for LDAP connection.')
+        raise HTTPException(400, detail='پیکربندی TLS برای اتصال LDAP ناموفق بود.')
 
     try:
         server = Server(
@@ -479,7 +479,7 @@ async def ldap_auth(
             authentication='SIMPLE' if LDAP_APP_DN else 'ANONYMOUS',
         )
         if not await asyncio.to_thread(connection_app.bind):
-            raise HTTPException(400, detail='Application account bind failed')
+            raise HTTPException(400, detail='اتصال حساب برنامه ناموفق بود')
 
         ENABLE_LDAP_GROUP_MANAGEMENT = await Config.get('ldap.group.enable_management')
         ENABLE_LDAP_GROUP_CREATION = await Config.get('ldap.group.enable_creation')
@@ -502,7 +502,7 @@ async def ldap_auth(
             attributes=search_attributes,
         )
         if not search_success or not connection_app.entries:
-            raise HTTPException(400, detail='User not found in the LDAP server')
+            raise HTTPException(400, detail='کاربر در سرور LDAP پیدا نشد')
 
         entry = connection_app.entries[0]
         entry_username = entry[f'{LDAP_ATTRIBUTE_FOR_USERNAME}'].value
@@ -520,7 +520,7 @@ async def ldap_auth(
 
         # TODO: support multiple emails if LDAP returns a list
         if not email:
-            raise HTTPException(400, 'User does not have a valid email address.')
+            raise HTTPException(400, 'کاربر نشانی ایمیل معتبری ندارد.')
         elif isinstance(email, str):
             email = email.lower()
         elif isinstance(email, list):
@@ -590,7 +590,7 @@ async def ldap_auth(
                 authentication='SIMPLE',
             )
             if not await asyncio.to_thread(connection_user.bind):
-                raise HTTPException(400, 'Authentication failed.')
+                raise HTTPException(400, 'ورود ناموفق بود.')
 
             user = await Users.get_user_by_email(email, db=db)
             if not user:
@@ -633,7 +633,7 @@ async def ldap_auth(
                     raise
                 except Exception as err:
                     log.error(f'LDAP user creation error: {str(err)}')
-                    raise HTTPException(500, detail='Internal error occurred during LDAP user creation.')
+                    raise HTTPException(500, detail='هنگام ساخت کاربر LDAP خطای داخلی رخ داد.')
 
             user = await Auths.authenticate_user_by_email(email, db=db)
 
@@ -651,12 +651,12 @@ async def ldap_auth(
             else:
                 raise HTTPException(400, detail=ERROR_MESSAGES.INVALID_CRED)
         else:
-            raise HTTPException(400, 'User record mismatch.')
+            raise HTTPException(400, 'اطلاعات کاربر هم‌خوانی ندارد.')
     except HTTPException:
         raise
     except Exception as e:
         log.error(f'LDAP authentication error: {str(e)}')
-        raise HTTPException(400, detail='LDAP authentication failed.')
+        raise HTTPException(400, detail='ورود LDAP ناموفق بود.')
 
 
 # Sign In
@@ -904,7 +904,7 @@ async def signup(
         raise
     except Exception as err:
         log.error(f'Signup error: {str(err)}')
-        raise HTTPException(500, detail='An internal error occurred during signup.')
+        raise HTTPException(500, detail='هنگام ثبت‌نام خطای داخلی رخ داد.')
 
 
 @router.post('/signout')
@@ -1006,7 +1006,7 @@ async def signout(request: Request, response: Response, db: AsyncSession = Depen
                 log.error(f'OpenID signout error: {str(e)}')
                 raise HTTPException(
                     status_code=500,
-                    detail='Failed to sign out from the OpenID provider.',
+                    detail='خروج از سرویس‌دهنده OpenID ناموفق بود.',
                     headers=response.headers,
                 )
 
@@ -1042,7 +1042,7 @@ async def delete_oauth_session_by_provider(
     if not result:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail='No OAuth session found for this provider',
+            detail='نشست OAuth برای این سرویس‌دهنده پیدا نشد',
         )
     await publish_event(
         request,
@@ -1125,7 +1125,7 @@ async def add_user(
         raise
     except Exception as err:
         log.error(f'Add user error: {str(err)}')
-        raise HTTPException(500, detail='An internal error occurred while adding the user.')
+        raise HTTPException(500, detail='هنگام افزودن کاربر خطای داخلی رخ داد.')
 
 
 # Get Admin Details
@@ -1634,7 +1634,7 @@ async def token_exchange(
     if not ENABLE_OAUTH_TOKEN_EXCHANGE:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail='Token exchange is disabled',
+            detail='تبادل توکن غیرفعال است',
         )
 
     if token_exchange_rate_limiter and await token_exchange_rate_limiter.is_limited(
@@ -1667,7 +1667,7 @@ async def token_exchange(
         if not token_client_id:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail='Unable to determine which client the token was issued to',
+                detail='مشخص نیست این توکن برای کدام کلاینت صادر شده است',
             )
         if token_client_id not in OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS:
             log.warning('Token exchange denied: token was issued to an untrusted client for %s', provider)
@@ -1684,13 +1684,13 @@ async def token_exchange(
         if not user_data:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail='Invalid token or unable to fetch user info',
+                detail='توکن نامعتبر است یا اطلاعات کاربر دریافت نشد',
             )
     except Exception as e:
         log.warning(f'Token exchange failed for provider {provider}: {e}')
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail='Invalid token or unable to validate with provider',
+            detail='توکن نامعتبر است یا اعتبارسنجی با سرویس‌دهنده ممکن نشد',
         )
 
     # Extract user information from the token claims
@@ -1703,7 +1703,7 @@ async def token_exchange(
         log.warning(f'Token exchange failed: sub claim missing from user data')
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Token missing required 'sub' claim",
+            detail='توکن فیلد الزامی sub را ندارد',
         )
     sub = str(sub)
 
@@ -1712,7 +1712,7 @@ async def token_exchange(
         log.warning(f'Token exchange failed: email claim missing from user data')
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail='Token missing required email claim',
+            detail='توکن فیلد الزامی ایمیل را ندارد',
         )
     email = email.lower()
 
@@ -1746,7 +1746,7 @@ async def token_exchange(
     if not user:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail='User not found. Please sign in via the web interface first.',
+            detail='کاربر پیدا نشد. ابتدا از طریق رابط وب وارد شوید.',
         )
 
     # The provider's userinfo endpoint has already accepted this token.

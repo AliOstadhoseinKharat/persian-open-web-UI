@@ -4,34 +4,34 @@ import errno
 from enum import Enum
 
 _ERRNO_MESSAGES = {
-    errno.ENAMETOOLONG: 'File name is too long.',
-    errno.ENOSPC: 'The server is out of storage space.',
-    errno.EDQUOT: 'Server storage quota exceeded.',
-    errno.EACCES: 'Server storage is not writable.',
-    errno.EPERM: 'Server storage is not writable.',
-    errno.EROFS: 'Server storage is not writable.',
+    errno.ENAMETOOLONG: 'نام فایل بیش از حد طولانی است.',
+    errno.ENOSPC: 'فضای ذخیره‌سازی سرور پر شده است.',
+    errno.EDQUOT: 'سهمیه فضای ذخیره‌سازی سرور تمام شده است.',
+    errno.EACCES: 'فضای ذخیره‌سازی سرور قابل نوشتن نیست.',
+    errno.EPERM: 'فضای ذخیره‌سازی سرور قابل نوشتن نیست.',
+    errno.EROFS: 'فضای ذخیره‌سازی سرور قابل نوشتن نیست.',
 }
 
 
 def _error_message(err='', fallback='') -> str:
     if not err:
-        return 'Something went wrong :/'
+        return 'مشکلی پیش آمد.'
     if isinstance(err, OSError) and err.errno in _ERRNO_MESSAGES:
         return f'[ERROR: {_ERRNO_MESSAGES[err.errno]}]'
     if isinstance(err, Exception):
-        return f'[ERROR: {fallback}]' if fallback else 'Something went wrong :/'
+        return f'[ERROR: {fallback}]' if fallback else 'مشکلی پیش آمد.'
     return f'[ERROR: {err}]'
 
 
 class MESSAGES(str, Enum):
     DEFAULT = lambda msg='': f'{msg if msg else ""}'
-    MODEL_ADDED = lambda model='': f"The model '{model}' has been added successfully."
-    MODEL_DELETED = lambda model='': f"The model '{model}' has been deleted successfully."
+    MODEL_ADDED = lambda model='': f'مدل «{model}» با موفقیت اضافه شد.'
+    MODEL_DELETED = lambda model='': f'مدل «{model}» با موفقیت حذف شد.'
 
 
 class WEBHOOK_MESSAGES(str, Enum):
     DEFAULT = lambda msg='': f'{msg if msg else ""}'
-    USER_SIGNUP = lambda username='': f'New user signed up: {username}' if username else 'New user signed up'
+    USER_SIGNUP = lambda username='': f'کاربر جدید ثبت‌نام کرد: {username}' if username else 'کاربر جدید ثبت‌نام کرد'
 
 
 class ERROR_MESSAGES(str, Enum):
@@ -39,100 +39,88 @@ class ERROR_MESSAGES(str, Enum):
         return super().__str__()
 
     DEFAULT = _error_message
-    ENV_VAR_NOT_FOUND = 'Required environment variable not found. Terminating now.'
-    CREATE_USER_ERROR = 'Oops! Something went wrong while creating your account. Please try again later. If the issue persists, contact support for assistance.'
-    DELETE_USER_ERROR = 'Oops! Something went wrong. We encountered an issue while trying to delete the user. Please give it another shot.'
-    EMAIL_MISMATCH = 'Uh-oh! This email does not match the email your provider is registered with. Please check your email and try again.'
-    EMAIL_TAKEN = 'Uh-oh! This email is already registered. Sign in with your existing account or choose another email to start anew.'
-    USERNAME_TAKEN = 'Uh-oh! This username is already registered. Please choose another username.'
-    PASSWORD_TOO_LONG = (
-        'Uh-oh! The password you entered is too long. Please make sure your password is less than 72 bytes long.'
-    )
-    COMMAND_TAKEN = 'Uh-oh! This command is already registered. Please choose another command string.'
-    FILE_EXISTS = 'Uh-oh! This file is already registered. Please choose another file.'
+    ENV_VAR_NOT_FOUND = 'متغیر محیطی ضروری پیدا نشد. اجرا متوقف می‌شود.'
+    CREATE_USER_ERROR = 'هنگام ساخت حساب مشکلی پیش آمد. لطفاً بعداً دوباره تلاش کنید. اگر مشکل ادامه داشت، با پشتیبانی تماس بگیرید.'
+    DELETE_USER_ERROR = 'هنگام حذف کاربر مشکلی پیش آمد. لطفاً دوباره تلاش کنید.'
+    EMAIL_MISMATCH = 'این ایمیل با ایمیل ثبت‌شده در سرویس‌دهنده یکسان نیست. ایمیل را بررسی کنید و دوباره تلاش کنید.'
+    EMAIL_TAKEN = 'این ایمیل قبلاً ثبت شده است. با حساب موجود وارد شوید یا ایمیل دیگری انتخاب کنید.'
+    USERNAME_TAKEN = 'این نام کاربری قبلاً ثبت شده است. نام کاربری دیگری انتخاب کنید.'
+    PASSWORD_TOO_LONG = 'رمز عبور بیش از حد طولانی است. رمز عبور باید کمتر از ۷۲ بایت باشد.'
+    COMMAND_TAKEN = 'این دستور قبلاً ثبت شده است. دستور دیگری انتخاب کنید.'
+    FILE_EXISTS = 'این فایل قبلاً ثبت شده است. فایل دیگری انتخاب کنید.'
 
-    ID_TAKEN = 'Uh-oh! This id is already registered. Please choose another id string.'
-    MODEL_ID_TAKEN = 'Uh-oh! This model id is already registered. Please choose another model id string.'
-    NAME_TAG_TAKEN = 'Uh-oh! This name tag is already registered. Please choose another name tag string.'
-    MODEL_ID_TOO_LONG = 'The model id is too long. Please make sure your model id is less than 256 characters long.'
+    ID_TAKEN = 'این شناسه قبلاً ثبت شده است. شناسه دیگری انتخاب کنید.'
+    MODEL_ID_TAKEN = 'شناسه این مدل قبلاً ثبت شده است. شناسه مدل دیگری انتخاب کنید.'
+    NAME_TAG_TAKEN = 'این برچسب نام قبلاً ثبت شده است. برچسب دیگری انتخاب کنید.'
+    MODEL_ID_TOO_LONG = 'شناسه مدل بیش از حد طولانی است. شناسه مدل باید کمتر از ۲۵۶ نویسه باشد.'
 
-    INVALID_TOKEN = 'Your session has expired or the token is invalid. Please sign in again.'
-    INVALID_CRED = 'The email or password provided is incorrect. Please check for typos and try logging in again.'
-    OAUTH_LOGIN_FAILED = 'Sign-in with your identity provider failed. Please contact your administrator for assistance.'
-    INVALID_EMAIL_FORMAT = "The email format you entered is invalid. Please double-check and make sure you're using a valid email address (e.g., yourname@example.com)."
-    INCORRECT_PASSWORD = 'The password provided is incorrect. Please check for typos and try again.'
-    INVALID_TRUSTED_HEADER = (
-        'Your provider has not provided a trusted header. Please contact your administrator for assistance.'
-    )
+    INVALID_TOKEN = 'نشست شما منقضی شده یا توکن نامعتبر است. لطفاً دوباره وارد شوید.'
+    INVALID_CRED = 'ایمیل یا رمز عبور نادرست است. املا را بررسی کنید و دوباره وارد شوید.'
+    OAUTH_LOGIN_FAILED = 'ورود با سرویس هویت ناموفق بود. لطفاً با مدیر سامانه تماس بگیرید.'
+    INVALID_EMAIL_FORMAT = 'قالب ایمیل نامعتبر است. یک نشانی معتبر وارد کنید (مانند yourname@example.com).'
+    INCORRECT_PASSWORD = 'رمز عبور نادرست است. املا را بررسی کنید و دوباره تلاش کنید.'
+    INVALID_TRUSTED_HEADER = 'سرویس‌دهنده سرآیند مورد اعتماد را ارسال نکرده است. لطفاً با مدیر سامانه تماس بگیرید.'
 
-    EXISTING_USERS = "You can't turn off authentication because there are existing users. If you want to disable WEBUI_AUTH, make sure your web interface doesn't have any existing users and is a fresh installation."
+    EXISTING_USERS = 'نمی‌توان احراز هویت را خاموش کرد چون کاربرانی وجود دارند. برای غیرفعال کردن WEBUI_AUTH، رابط وب نباید هیچ کاربر موجودی داشته باشد و باید نصب تازه باشد.'
 
-    UNAUTHORIZED = '401 Unauthorized'
-    ACCESS_PROHIBITED = (
-        'You do not have permission to access this resource. Please contact your administrator for assistance.'
-    )
-    ACTION_PROHIBITED = 'The requested action has been restricted as a security measure.'
+    UNAUTHORIZED = 'دسترسی غیرمجاز'
+    ACCESS_PROHIBITED = 'اجازه دسترسی به این مورد را ندارید. لطفاً با مدیر سامانه تماس بگیرید.'
+    ACTION_PROHIBITED = 'این عمل به دلیل محدودیت امنیتی مجاز نیست.'
 
     FILE_NOT_SENT = 'FILE_NOT_SENT'
-    FILE_NOT_SUPPORTED = "Oops! It seems like the file format you're trying to upload is not supported. Please upload a file with a supported format and try again."
+    FILE_NOT_SUPPORTED = 'قالب فایلی که می‌خواهید بارگذاری کنید پشتیبانی نمی‌شود. فایلی با قالب پشتیبانی‌شده بارگذاری کنید و دوباره تلاش کنید.'
 
-    NOT_FOUND = "We could not find what you're looking for :/"
-    USER_NOT_FOUND = "We could not find what you're looking for :/"
-    API_KEY_NOT_FOUND = "Oops! It looks like there's a hiccup. The API key is missing. Please make sure to provide a valid API key to access this feature."
-    API_KEY_NOT_ALLOWED = 'Use of API key is not enabled in the environment.'
+    NOT_FOUND = 'موردی که به دنبال آن هستید پیدا نشد.'
+    USER_NOT_FOUND = 'موردی که به دنبال آن هستید پیدا نشد.'
+    API_KEY_NOT_FOUND = 'کلید API موجود نیست. برای استفاده از این قابلیت یک کلید API معتبر وارد کنید.'
+    API_KEY_NOT_ALLOWED = 'استفاده از کلید API در این محیط فعال نیست.'
 
-    MALICIOUS = 'Unusual activities detected, please try again in a few minutes.'
+    MALICIOUS = 'فعالیت غیرعادی شناسایی شد. چند دقیقه دیگر دوباره تلاش کنید.'
 
-    PANDOC_NOT_INSTALLED = 'Pandoc is not installed on the server. Please contact your administrator for assistance.'
-    INCORRECT_FORMAT = lambda err='': f'Invalid format. Please use the correct format{err}'
-    RATE_LIMIT_EXCEEDED = 'API rate limit exceeded'
+    PANDOC_NOT_INSTALLED = 'Pandoc روی سرور نصب نیست. لطفاً با مدیر سامانه تماس بگیرید.'
+    INCORRECT_FORMAT = lambda err='': f'قالب نامعتبر است. لطفاً از قالب درست استفاده کنید{err}'
+    RATE_LIMIT_EXCEEDED = 'تعداد درخواست‌ها از حد مجاز گذشته است.'
 
-    MODEL_NOT_FOUND = lambda name='': f"Model '{name}' was not found"
-    OPENAI_NOT_FOUND = lambda name='': 'OpenAI API was not found'
-    OLLAMA_NOT_FOUND = 'WebUI could not connect to Ollama'
-    CREATE_API_KEY_ERROR = 'Oops! Something went wrong while creating your API key. Please try again later. If the issue persists, contact support for assistance.'
-    API_KEY_CREATION_NOT_ALLOWED = 'API key creation is not allowed in the environment.'
+    MODEL_NOT_FOUND = lambda name='': f'مدل «{name}» پیدا نشد'
+    OPENAI_NOT_FOUND = lambda name='': 'API اوپن‌ای‌آی پیدا نشد'
+    OLLAMA_NOT_FOUND = 'اتصال به Ollama برقرار نشد'
+    CREATE_API_KEY_ERROR = 'هنگام ساخت کلید API مشکلی پیش آمد. لطفاً بعداً دوباره تلاش کنید. اگر مشکل ادامه داشت، با پشتیبانی تماس بگیرید.'
+    API_KEY_CREATION_NOT_ALLOWED = 'ساخت کلید API در این محیط مجاز نیست.'
 
-    EMPTY_CONTENT = 'The content provided is empty. Please ensure that there is text or data present before proceeding.'
+    EMPTY_CONTENT = 'محتوا خالی است. پیش از ادامه، متن یا داده‌ای وارد کنید.'
 
-    DB_NOT_SQLITE = 'This feature is only available with SQLite databases.'
+    DB_NOT_SQLITE = 'این قابلیت فقط با پایگاه‌داده SQLite در دسترس است.'
 
-    INVALID_URL = 'The URL you provided is invalid. Please double-check and try again.'
+    INVALID_URL = 'نشانی واردشده نامعتبر است. آن را بررسی کنید و دوباره تلاش کنید.'
 
-    COMPRESSED_RESPONSE = 'The server answered with a compressed response, which is not accepted.'
+    COMPRESSED_RESPONSE = 'پاسخ سرور فشرده است و پذیرفته نمی‌شود.'
 
-    WEB_SEARCH_ERROR = 'Something went wrong while searching the web.'
+    WEB_SEARCH_ERROR = 'هنگام جست‌وجوی وب مشکلی پیش آمد.'
 
-    OLLAMA_API_DISABLED = 'The Ollama API is disabled. Please enable it to use this feature.'
+    OLLAMA_API_DISABLED = 'API اولاما غیرفعال است. برای استفاده از این قابلیت آن را فعال کنید.'
 
-    FILE_TOO_LARGE = lambda size='': (
-        f"Oops! The file you're trying to upload is too large. Please upload a file that is less than {size}."
-    )
+    FILE_TOO_LARGE = lambda size='': f'حجم فایل بیش از حد مجاز است. فایلی کوچک‌تر از {size} بارگذاری کنید.'
 
-    DUPLICATE_CONTENT = 'Duplicate content detected. Please provide unique content to proceed.'
-    FILE_NOT_PROCESSED = (
-        'Extracted content is not available for this file. Please ensure that the file is processed before proceeding.'
-    )
+    DUPLICATE_CONTENT = 'محتوای تکراری شناسایی شد. محتوای یکتا وارد کنید.'
+    FILE_NOT_PROCESSED = 'محتوای استخراج‌شده این فایل در دسترس نیست. پیش از ادامه، فایل را پردازش کنید.'
 
-    INVALID_PASSWORD = lambda err='': err if err else 'The password does not meet the required validation criteria.'
+    INVALID_PASSWORD = lambda err='': err if err else 'رمز عبور شرایط لازم را ندارد.'
 
-    AUTOMATION_LIMIT_EXCEEDED = lambda size='': f'Automation limit reached ({size})'
-    AUTOMATION_TOO_FREQUENT = lambda interval='': f'Schedule too frequent. Minimum interval is {interval} seconds.'
-    AUTOMATION_INVALID_RRULE = lambda err='': f'Invalid RRULE: {err}'
-    AUTOMATION_NO_FUTURE_RUNS = 'RRULE has no future occurrences'
-    AUTOMATION_COUNT_REQUIRES_DTSTART = (
-        'RRULE with COUNT requires an explicit DTSTART line to anchor the occurrence window'
-    )
-    CALENDAR_RRULE_TOO_FREQUENT = 'Recurring events cannot repeat more often than daily'
+    AUTOMATION_LIMIT_EXCEEDED = lambda size='': f'سقف خودکارسازی پر شده است ({size})'
+    AUTOMATION_TOO_FREQUENT = lambda interval='': f'زمان‌بندی بیش از حد تکرار می‌شود. کمترین فاصله {interval} ثانیه است.'
+    AUTOMATION_INVALID_RRULE = lambda err='': f'قاعده تکرار نامعتبر است: {err}'
+    AUTOMATION_NO_FUTURE_RUNS = 'این قاعده تکرار، اجرای آینده‌ای ندارد'
+    AUTOMATION_COUNT_REQUIRES_DTSTART = 'قاعده تکرار با COUNT به یک خط DTSTART صریح نیاز دارد تا بازه رخدادها مشخص شود'
+    CALENDAR_RRULE_TOO_FREQUENT = 'رویدادهای تکراری نمی‌توانند بیش از یک‌بار در روز تکرار شوند'
 
-    FEATURE_DISABLED = lambda name='': f'{name} is disabled'
-    INPUT_TOO_LONG = lambda size='': f'Input prompt exceeds maximum length of {size}'
+    FEATURE_DISABLED = lambda name='': f'{name} غیرفعال است'
+    INPUT_TOO_LONG = lambda size='': f'متن ورودی از حداکثر طول {size} بیشتر است'
     # LICENSE covers this Open WebUI error identifier.
     # Do not alter, remove, obscure, or replace it except as LICENSE permits:
     # https://docs.openwebui.com/license.
     SERVER_CONNECTION_ERROR = 'Open WebUI: Server Connection Error'
-    REQUIRED_FIELD_EMPTY = lambda name='': f'Required field {name} is empty'
-    OAUTH_NOT_CONFIGURED = lambda name='': f"Provider '{name}' is not configured"
+    REQUIRED_FIELD_EMPTY = lambda name='': f'فیلد ضروری {name} خالی است'
+    OAUTH_NOT_CONFIGURED = lambda name='': f'سرویس‌دهنده «{name}» پیکربندی نشده است'
 
 
 class TASKS(str, Enum):

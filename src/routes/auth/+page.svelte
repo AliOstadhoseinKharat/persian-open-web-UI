@@ -316,7 +316,7 @@
 								<img
 									src="{WEBUI_BASE_URL}/static/chamber-logo.png"
 									class="size-20"
-									alt="دستیار هوشمند اتاق بازرگانی ایران"
+									alt="چت هوشمند اتاق بازرگانی ایران"
 								/>
 							</div>
 							{#if $config?.metadata?.auth_logo_position === 'center'}

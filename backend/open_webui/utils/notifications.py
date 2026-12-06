@@ -398,7 +398,7 @@ async def dispatch_notification_event(app: Any, event: Any) -> None:
         chat_id = data.get('chat_id') or (event.subject or {}).get('id')
         if event.event == CALENDAR_ALERT_EVENT or (chat_id and not str(chat_id).startswith('local:')):
             path = '/calendar' if event.event == CALENDAR_ALERT_EVENT else '/c/' + quote(str(chat_id), safe='')
-            title = str(data.get('title') or event.message or 'دستیار هوشمند اتاق بازرگانی ایران')
+            title = str(data.get('title') or event.message or 'چت هوشمند اتاق بازرگانی ایران')
             body = str(data.get('message') or '')
             body = re.sub(r'<details\b[^>]*>.*?</details>', '', body, flags=re.DOTALL | re.IGNORECASE)
             try:

@@ -415,7 +415,7 @@ async def get_current_user(
         token = request.state.token.credentials
 
     if token is None:
-        raise HTTPException(status_code=401, detail='Not authenticated')
+        raise HTTPException(status_code=401, detail='وارد نشده‌اید')
 
     # auth by api key
     if token.startswith('sk-'):
@@ -444,14 +444,14 @@ async def get_current_user(
         except Exception as e:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail='Invalid token',
+                detail='توکن نامعتبر است',
             )
 
         if data is not None and 'id' in data:
             if not await is_valid_token(data, getattr(request.app.state, 'redis', None)):
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail='Invalid token',
+                    detail='توکن نامعتبر است',
                 )
 
             user = await Users.get_user_by_id(data['id'])
@@ -466,7 +466,7 @@ async def get_current_user(
                     if trusted_email and user.email != trusted_email:
                         raise HTTPException(
                             status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail='User mismatch. Please sign in again.',
+                            detail='کاربر هم‌خوانی ندارد. لطفاً دوباره وارد شوید.',
                         )
 
                 # Add user info to current span
@@ -686,7 +686,7 @@ async def create_signin_response(
     auth = auth or await get_auth(user.id)
     current = await get_auth(user.id)
     if current.session_stamp != auth.session_stamp or current.password != auth.password:
-        raise HTTPException(409, 'Authentication changed. Please sign in again.')
+        raise HTTPException(409, 'اطلاعات ورود تغییر کرده است. لطفاً دوباره وارد شوید.')
     config = await get_mfa_config()
     if config.ENABLE_MFA and user.role not in {'admin', 'user'}:
         return {'next_step': 'pending'}
@@ -719,9 +719,9 @@ async def create_session_response(
 
     current = await get_auth(user.id)
     if current.session_stamp != auth.session_stamp:
-        raise HTTPException(409, 'Authentication changed. Please sign in again.')
+        raise HTTPException(409, 'اطلاعات ورود تغییر کرده است. لطفاً دوباره وارد شوید.')
     if is_mfa_required(source, await get_mfa_config()) and not mfa_verified:
-        raise HTTPException(401, 'Authenticator verification is required.')
+        raise HTTPException(401, 'تأیید احراز هویت دومرحله‌ای لازم است.')
     # Scope-backed, so outer middleware (audit) can reuse the resolved user
     request.state.user = user
     expires_delta = parse_duration(await Config.get('auth.jwt_expiry'))
@@ -770,5 +770,5 @@ async def create_session_response(
 
 async def get_human_user(request: Request, user=Depends(get_current_user)):
     if request.state.auth_type != 'jwt' or request.state.claims.get('typ', 'session') != 'session':
-        raise HTTPException(403, 'A human session is required.')
+        raise HTTPException(403, 'یک نشست کاربری لازم است.')
     return user

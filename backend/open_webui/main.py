@@ -22,6 +22,7 @@ from fastapi import (
     applications,
     status,
 )
+from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -574,6 +575,42 @@ app = FastAPI(
 @app.exception_handler(RecurrenceEvaluationTimeout)
 async def recurrence_timeout_handler(request: Request, exc: RecurrenceEvaluationTimeout):
     return JSONResponse(status_code=400, content={'detail': str(exc)})
+
+
+_VALIDATION_PHRASES = (
+    ('Field required', 'این فیلد الزامی است'),
+    ('Input should be a valid email address', 'یک ایمیل معتبر وارد کنید'),
+    ('value is not a valid email address', 'یک ایمیل معتبر وارد کنید'),
+    ('Input should be a valid string', 'مقدار باید متن باشد'),
+    ('Input should be a valid integer', 'مقدار باید عدد صحیح باشد'),
+    ('Input should be a valid number', 'مقدار باید عدد باشد'),
+    ('Input should be a valid boolean', 'مقدار باید بله یا خیر باشد'),
+    ('Input should be a valid list', 'مقدار باید فهرست باشد'),
+    ('Input should be a valid dictionary', 'مقدار باید شیء باشد'),
+    ('String should have at least', 'متن کوتاه‌تر از حد مجاز است'),
+    ('String should have at most', 'متن بلندتر از حد مجاز است'),
+    ('Value error,', 'مقدار نامعتبر است'),
+)
+
+
+def _persian_validation_message(message: str) -> str:
+    for prefix, persian in _VALIDATION_PHRASES:
+        if message.startswith(prefix):
+            return persian
+    return 'اطلاعات واردشده نامعتبر است'
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_handler(request: Request, exc: RequestValidationError):
+    parts = []
+    for error in exc.errors():
+        location = [str(item) for item in error.get('loc', []) if item not in ('body', 'query', 'path', 'header')]
+        message = _persian_validation_message(str(error.get('msg', '')))
+        parts.append(f'{".".join(location)}: {message}' if location else message)
+    return JSONResponse(
+        status_code=422,
+        content={'detail': ' '.join(parts) if parts else 'اطلاعات واردشده نامعتبر است'},
+    )
 
 
 # Used by readiness checks to gate traffic until startup work is done.

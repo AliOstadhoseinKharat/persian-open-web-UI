@@ -44,15 +44,15 @@ class MfaRoute(APIRoute):
                         getattr(request.app.state, 'redis', None), 'mfa:ip:' + mfa.token_hash(ip)
                     ):
                         raise HTTPException(
-                            429, 'Too many attempts. Please try again later.', headers={'Retry-After': '900'}
+                            429, 'تعداد تلاش‌ها بیش از حد مجاز است. لطفاً بعداً دوباره تلاش کنید.', headers={'Retry-After': '900'}
                         )
                 response = await handler(request)
             except RequestValidationError:
-                response = JSONResponse({'detail': 'Invalid authentication request.'}, status_code=422)
+                response = JSONResponse({'detail': 'درخواست احراز هویت نامعتبر است.'}, status_code=422)
             except HTTPException as error:
                 response = JSONResponse({'detail': error.detail}, status_code=error.status_code, headers=error.headers)
             except (SQLAlchemyError, ValidationError):
-                response = JSONResponse({'detail': 'Authentication is temporarily unavailable.'}, status_code=503)
+                response = JSONResponse({'detail': 'احراز هویت موقتاً در دسترس نیست.'}, status_code=503)
             response.headers['Cache-Control'] = 'no-store'
             return response
 
@@ -111,7 +111,7 @@ async def get_mfa_challenge(request: Request, response: Response):
     configured = await Config.get('webui.url')
     expected = urlsplit(configured or str(request.base_url))
     if origin != f'{expected.scheme}://{expected.netloc}':
-        raise HTTPException(403, 'Invalid request origin.')
+        raise HTTPException(403, 'مبدأ درخواست نامعتبر است.')
     token = request.cookies.get(CHALLENGE_COOKIE, '')
     try:
         _, _, _, challenge, _ = await mfa.load_challenge(token, {'enroll', 'verify', 'recover'})

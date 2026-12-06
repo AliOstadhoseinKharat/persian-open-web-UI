@@ -73,7 +73,7 @@ def decrypt_secret(secret: str) -> str:
     try:
         return cipher().decrypt(secret.encode()).decode()
     except (InvalidToken, ValueError):
-        raise HTTPException(503, 'Authenticator configuration is unavailable. Contact the operator.') from None
+        raise HTTPException(503, 'پیکربندی احراز هویت دومرحله‌ای در دسترس نیست. با مسئول سامانه تماس بگیرید.') from None
 
 
 def token_hash(token: str) -> str:
@@ -124,9 +124,9 @@ async def get_auth(user_id: str) -> AuthModel:
     try:
         auth = await Auths.get_auth_by_id(user_id)
     except (SQLAlchemyError, ValidationError):
-        raise HTTPException(503, 'Authentication is temporarily unavailable.') from None
+        raise HTTPException(503, 'احراز هویت موقتاً در دسترس نیست.') from None
     if auth is None or not auth.active:
-        raise HTTPException(401, 'Invalid authentication request.')
+        raise HTTPException(401, 'درخواست احراز هویت نامعتبر است.')
     return auth
 
 
@@ -135,18 +135,18 @@ async def save_mfa(auth: AuthModel, mfa: MfaData, *, revoke: bool = False) -> Au
         async with get_async_db() as db:
             updated = await Auths.update_mfa_by_id(auth, mfa, revoke=revoke, db=db)
             if updated is None:
-                raise HTTPException(409, 'Authentication changed in another request. Please start again.')
+                raise HTTPException(409, 'اطلاعات ورود در درخواست دیگری تغییر کرده است. لطفاً از نو شروع کنید.')
             await db.commit()
             return updated
     except SQLAlchemyError:
-        raise HTTPException(503, 'Authentication is temporarily unavailable.') from None
+        raise HTTPException(503, 'احراز هویت موقتاً در دسترس نیست.') from None
 
 
 async def limit_account(user_id: str, kind: str, *, expected_stamp=None, check_stamp: bool = False) -> AuthModel:
     for _ in range(5):
         auth = await get_auth(user_id)
         if check_stamp and auth.session_stamp != expected_stamp:
-            raise HTTPException(401, 'Session expired. Please sign in again.')
+            raise HTTPException(401, 'نشست منقضی شده است. لطفاً دوباره وارد شوید.')
         mfa = auth.mfa.model_copy(deep=True) if auth.mfa else MfaData()
         now = int(time.time())
         limit = mfa.limits.get(kind)
@@ -155,7 +155,7 @@ async def limit_account(user_id: str, kind: str, *, expected_stamp=None, check_s
         if limit.count >= 10:
             await record_mfa_event('auth.mfa.throttled', user_id)
             raise HTTPException(
-                429, 'Too many attempts. Please try again later.', headers={'Retry-After': str(limit.expires_at - now)}
+                429, 'تعداد تلاش‌ها بیش از حد مجاز است. لطفاً بعداً دوباره تلاش کنید.', headers={'Retry-After': str(limit.expires_at - now)}
             )
         limit.count += 1
         mfa.limits[kind] = limit
@@ -164,7 +164,7 @@ async def limit_account(user_id: str, kind: str, *, expected_stamp=None, check_s
         except HTTPException as error:
             if error.status_code != 409:
                 raise
-    raise HTTPException(409, 'Authentication is busy. Please try again.')
+    raise HTTPException(409, 'احراز هویت مشغول است. لطفاً دوباره تلاش کنید.')
 
 
 def new_challenge(auth: AuthModel, kind: str, auth_method: str, auth_time: int, **context) -> tuple[str, MfaChallenge]:
@@ -202,7 +202,7 @@ async def start_mfa_login(auth: AuthModel, auth_method: str, *, oauth_session_id
 async def load_challenge(token: str, kinds: set[str], *, attempt: bool = False):
     user_id, separator, _ = token.partition('.')
     if not separator or len(user_id) > 64:
-        raise HTTPException(401, 'This authentication step expired. Please start again.')
+        raise HTTPException(401, 'این مرحله از احراز هویت منقضی شده است. لطفاً از نو شروع کنید.')
     auth = await get_auth(user_id)
     for _ in range(5):
         mfa = auth.mfa.model_copy(deep=True) if auth.mfa else MfaData()
@@ -221,18 +221,18 @@ async def load_challenge(token: str, kinds: set[str], *, attempt: bool = False):
             or challenge.session_stamp != auth.session_stamp
             or not hmac.compare_digest(challenge.token_hash, token_hash(token))
         ):
-            raise HTTPException(401, 'This authentication step expired. Please start again.')
+            raise HTTPException(401, 'این مرحله از احراز هویت منقضی شده است. لطفاً از نو شروع کنید.')
         user = await Users.get_user_by_id(user_id)
         if user is None or user.role not in {'admin', 'user'}:
-            raise HTTPException(403, 'Account is awaiting approval.')
+            raise HTTPException(403, 'حساب در انتظار تأیید است.')
         if not (await get_mfa_config()).ENABLE_MFA:
-            raise HTTPException(403, 'MFA is disabled. Please sign in again.')
+            raise HTTPException(403, 'احراز هویت دومرحله‌ای غیرفعال است. لطفاً دوباره وارد شوید.')
         if not attempt:
             return user, auth, mfa, challenge, slot
         if challenge.attempts >= 5:
             raise HTTPException(
                 429,
-                'Too many codes. Please sign in again.',
+                'تعداد رمزها بیش از حد مجاز است. لطفاً دوباره وارد شوید.',
                 headers={'Retry-After': str(max(1, challenge.expires_at - int(time.time())))},
             )
         limit = mfa.limits.get('factor')
@@ -241,7 +241,7 @@ async def load_challenge(token: str, kinds: set[str], *, attempt: bool = False):
             limit = MfaLimit(count=0, expires_at=now + LIMIT_SECONDS)
         if limit.count >= 10:
             raise HTTPException(
-                429, 'Too many attempts. Please try again later.', headers={'Retry-After': str(limit.expires_at - now)}
+                429, 'تعداد تلاش‌ها بیش از حد مجاز است. لطفاً بعداً دوباره تلاش کنید.', headers={'Retry-After': str(limit.expires_at - now)}
             )
         limit.count += 1
         mfa.limits['factor'] = limit
@@ -253,7 +253,7 @@ async def load_challenge(token: str, kinds: set[str], *, attempt: bool = False):
             if error.status_code != 409:
                 raise
             auth = await get_auth(user_id)
-    raise HTTPException(409, 'Authentication is busy. Please try again.')
+    raise HTTPException(409, 'احراز هویت مشغول است. لطفاً دوباره تلاش کنید.')
 
 
 def setup_details(secret: str, email: str) -> dict:
@@ -291,7 +291,7 @@ def consume_factor(mfa: MfaData, code: str, recovery: bool) -> None:
         if step is not None:
             mfa.last_step = step
             return
-    raise HTTPException(401, 'Invalid or already used code.')
+    raise HTTPException(401, 'رمز نامعتبر است یا قبلاً استفاده شده است.')
 
 
 async def confirm_mfa_enrollment(token: str, code: str, *, request=None):
@@ -299,7 +299,7 @@ async def confirm_mfa_enrollment(token: str, code: str, *, request=None):
     step = matching_step(decrypt_secret(challenge.secret), code.strip()) if challenge.secret else None
     if step is None:
         await record_mfa_event('auth.mfa.failed', user.id, request=request)
-        raise HTTPException(401, 'Invalid code. Check your authenticator and try again.')
+        raise HTTPException(401, 'رمز نامعتبر است. برنامه احراز هویت را بررسی کنید و دوباره تلاش کنید.')
     codes, hashes = recovery_codes()
     mfa.secret, mfa.last_step, mfa.recovery_hashes = challenge.secret, step, hashes
     mfa.login_challenge = mfa.manage_challenge = mfa.reset_ticket = None
@@ -329,7 +329,7 @@ async def manage_mfa(user_id: str, claims: dict, code: str, recovery: bool, *, r
     if int(time.time()) - claims.get('auth_time', 0) > CHALLENGE_SECONDS:
         raise HTTPException(403, 'reauthentication_required')
     if not (await get_mfa_config()).ENABLE_MFA:
-        raise HTTPException(403, 'MFA is disabled.')
+        raise HTTPException(403, 'احراز هویت دومرحله‌ای غیرفعال است.')
     auth = await limit_account(user_id, 'factor', expected_stamp=claims.get('session_stamp'), check_stamp=True)
     mfa = auth.mfa.model_copy(deep=True)
     try:
@@ -361,7 +361,7 @@ async def redeem_mfa_reset_token(token: str, reset_token: str):
         or ticket.expires_at <= int(time.time())
         or not hmac.compare_digest(ticket.token_hash, token_hash(reset_token))
     ):
-        raise HTTPException(401, 'Invalid or expired operator recovery token.')
+        raise HTTPException(401, 'توکن بازیابی نامعتبر یا منقضی است.')
     new_token, enroll = new_challenge(
         auth,
         'enroll',
@@ -429,7 +429,7 @@ async def update_mfa_config(request, updates: dict) -> bool:
         getattr(request.state, 'auth_type', None) != 'jwt'
         or getattr(request.state, 'claims', {}).get('typ', 'session') != 'session'
     ):
-        raise HTTPException(403, 'A human administrator session is required to change MFA settings.')
+        raise HTTPException(403, 'برای تغییر تنظیمات احراز هویت دومرحله‌ای، نشست مدیر لازم است.')
     try:
         async with get_async_db() as db:
             # A no-op write locks the policy row on PostgreSQL and SQLite before reading.
@@ -444,7 +444,7 @@ async def update_mfa_config(request, updates: dict) -> bool:
             user_ids = await Auths.revoke_all_sessions(db=db) if changed else []
             await db.commit()
     except (ValueError, ValidationError) as error:
-        raise HTTPException(409, 'Unable to update MFA policy. Check configuration and retry.') from error
+        raise HTTPException(409, 'به‌روزرسانی سیاست احراز هویت دومرحله‌ای ممکن نشد. پیکربندی را بررسی کنید و دوباره تلاش کنید.') from error
     if changed:
         from open_webui.socket.main import disconnect_user_sessions
 

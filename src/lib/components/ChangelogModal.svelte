@@ -55,7 +55,22 @@
 		}
 
 		const [year, month, day] = date.split('-');
-		const months = [
+		const monthIndex = Number(month) - 1;
+		const persianMonths = [
+			'ژانویه',
+			'فوریه',
+			'مارس',
+			'آوریل',
+			'مه',
+			'ژوئن',
+			'ژوئیه',
+			'اوت',
+			'سپتامبر',
+			'اکتبر',
+			'نوامبر',
+			'دسامبر'
+		];
+		const englishMonths = [
 			'Jan',
 			'Feb',
 			'Mar',
@@ -69,11 +84,23 @@
 			'Nov',
 			'Dec'
 		];
-		const monthIndex = Number(month) - 1;
+		const months = $i18n.dir() === 'rtl' ? persianMonths : englishMonths;
 
 		return year && monthIndex >= 0 && monthIndex < months.length && day
-			? `${months[monthIndex]} ${Number(day)}, ${year}`
+			? $i18n.dir() === 'rtl'
+				? `${Number(day)} ${months[monthIndex]} ${year}`
+				: `${months[monthIndex]} ${Number(day)}, ${year}`
 			: date;
+	};
+
+	const sectionLabel = (section: string) => {
+		const labels: Record<string, string> = {
+			added: 'افزوده',
+			fixed: 'رفع‌شده',
+			changed: 'تغییرات',
+			removed: 'حذف‌شده'
+		};
+		return $i18n.dir() === 'rtl' ? (labels[section] ?? section) : section;
 	};
 
 	const getSectionEntries = (version: string, section: string) => {
@@ -118,7 +145,8 @@
 		</div>
 
 		<div
-			class="min-h-0 flex-1 overflow-y-auto px-4 py-2 text-base-700 scrollbar-hidden dark:text-base-100"
+			class="changelog-notes min-h-0 flex-1 overflow-y-auto px-4 py-2 text-base-700 scrollbar-hidden dark:text-base-100"
+			dir={$i18n.dir()}
 		>
 			{#if changelog}
 				<div class="space-y-4">
@@ -135,17 +163,17 @@
 								<div class="mb-3 w-full">
 									<div
 										class="mb-2 text-[0.6875rem] font-normal uppercase tracking-wide {section ===
-										'added'
+											'added' || section === 'افزوده'
 											? 'text-blue-600 dark:text-blue-300'
-											: section === 'fixed'
+											: section === 'fixed' || section === 'رفع‌شده'
 												? 'text-green-600 dark:text-green-300'
-												: section === 'changed'
+												: section === 'changed' || section === 'تغییرات'
 													? 'text-yellow-700 dark:text-yellow-300'
-													: section === 'removed'
+													: section === 'removed' || section === 'حذف‌شده'
 														? 'text-red-600 dark:text-red-300'
 														: 'text-base-500 dark:text-base-400'}"
 									>
-										{section}
+										{sectionLabel(section)}
 									</div>
 
 									<div class="space-y-2 text-[0.8125rem] leading-relaxed">
@@ -155,7 +183,8 @@
 													class="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-base-300 dark:bg-base-700"
 												></span>
 												<div
-													class="min-w-0 markdown-prose-sm list-none !max-w-none !text-[0.8125rem] text-base-600 dark:text-base-300 [&_*]:!my-0 [&_b]:!font-normal [&_strong]:!font-normal"
+													class="changelog-entry min-w-0 markdown-prose-sm list-none !max-w-none !text-[0.8125rem] text-base-600 dark:text-base-300 [&_*]:!my-0 [&_b]:!font-normal [&_strong]:!font-normal"
+													dir="auto"
 												>
 													<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 													{@html DOMPurify.sanitize(entry?.raw)}
@@ -202,3 +231,16 @@
 		</div>
 	</div>
 </Modal>
+
+<style>
+	.changelog-notes {
+		text-align: start;
+		line-height: 1.9;
+	}
+
+	.changelog-notes :global(code),
+	.changelog-notes :global(a) {
+		direction: ltr;
+		unicode-bidi: isolate;
+	}
+</style>
