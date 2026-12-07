@@ -8,14 +8,11 @@
 
 	import { blur, fade } from 'svelte/transition';
 
-	import Suggestions from './Suggestions.svelte';
 	import RecentChats from './RecentChats.svelte';
 	import { sanitizeResponseContent } from '$lib/utils';
 	import {
 		resolveLocalizedModelDescription,
-		resolveLocalizedModelName,
-		resolveLocalizedModelPromptSuggestions,
-		resolveLocalizedPromptSuggestions
+		resolveLocalizedModelName
 	} from '$lib/utils/localizedContent';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
@@ -37,7 +34,6 @@
 	let selectedModel;
 	let selectedModelName = '';
 	let selectedModelDescription = '';
-	let selectedSuggestionPrompts = [];
 
 	$: if (modelIds.length > 0) {
 		selectedModelIdx = models.length - 1;
@@ -53,21 +49,7 @@
 	$: firstName = firstNameOf($user?.name);
 	$: showGreeting = !!firstName && !selectedModelDescription;
 	$: greeting = getGreeting((key, options) => $i18n.t(key, options), firstName);
-	// The model's own suggestions come first, then recent chats, then the default suggestions.
-	$: modelSuggestionPrompts =
-		resolveLocalizedModelPromptSuggestions(atSelectedModel, $i18n.language) ??
-		resolveLocalizedModelPromptSuggestions(models[selectedModelIdx], $i18n.language);
-	$: showRecentChats = !modelSuggestionPrompts?.length && ($recentChats?.length ?? 0) > 0;
-	// Until recent chats first load, show neither rather than flash the defaults.
-	$: waitingForRecentChats = !modelSuggestionPrompts?.length && $recentChats === null;
-	$: selectedSuggestionPrompts =
-		modelSuggestionPrompts ??
-		resolveLocalizedPromptSuggestions(
-			$config?.default_prompt_suggestions,
-			$config?.default_prompt_suggestions_i18n ?? {},
-			$i18n.language,
-			(key) => $i18n.t(key)
-		);
+	$: showRecentChats = ($recentChats?.length ?? 0) > 0;
 
 	onMount(() => {
 		mounted = true;
@@ -179,21 +161,12 @@
 			</div>
 		</div>
 
-		<!-- Held at the height of either list, so the centred block doesn't jump when it arrives. -->
-		<div class=" w-full min-h-[10.5rem]" in:fade={{ duration: 200, delay: 300 }}>
-			{#if showRecentChats}
+		{#if showRecentChats}
+			<div class="w-full" in:fade={{ duration: 200, delay: 300 }}>
 				<div in:fade={{ duration: 150 }}>
-					<RecentChats chats={$recentChats} showIdentifier={!selectedSuggestionPrompts?.length} />
+					<RecentChats chats={$recentChats} showIdentifier={true} />
 				</div>
-			{:else if !waitingForRecentChats}
-				<div in:fade={{ duration: 150 }}>
-					<Suggestions
-						className="grid grid-cols-2"
-						suggestionPrompts={selectedSuggestionPrompts}
-						{onSelect}
-					/>
-				</div>
-			{/if}
-		</div>
+			</div>
+		{/if}
 	</div>
 {/key}

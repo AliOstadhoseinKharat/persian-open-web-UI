@@ -5,7 +5,7 @@
 	import { getVersionUpdates } from '$lib/apis';
 	import { getOllamaVersion } from '$lib/apis/ollama';
 	import { WEBUI_BUILD_CHANNEL, WEBUI_VERSION } from '$lib/constants';
-	import { WEBUI_NAME, config, settings, showChangelog } from '$lib/stores';
+	import { WEBUI_NAME, config, settings } from '$lib/stores';
 	import { compareVersion } from '$lib/utils';
 	import { onMount, getContext } from 'svelte';
 
@@ -22,17 +22,6 @@
 		current: '',
 		latest: ''
 	};
-	// Settings search reads these keys from the locale file, which i18n:parse cannot see: $i18n.t('settings.personal.about.sections.community.title')
-	const communityLinks = [
-		['GitHub', 'https://github.com/open-webui/open-webui'],
-		['Enterprise', 'https://docs.openwebui.com/enterprise'],
-		['Careers', 'https://careers.openwebui.com/'],
-		['Sponsor', 'https://github.com/sponsors/open-webui'],
-		['Discord', 'https://discord.gg/5rJgQTnV4s'],
-		['Reddit', 'https://www.reddit.com/r/OpenWebUI/'],
-		['X', 'https://x.com/OpenWebUI']
-	];
-
 	const actionButtonClass =
 		'text-xs text-base-500 transition-colors hover:text-base-900 dark:text-base-500 dark:hover:text-base-0';
 
@@ -75,7 +64,7 @@
 			title={`${$WEBUI_NAME} ${$i18n.t('settings.personal.about.sections.version.title')}`}
 			first
 		>
-			<UserSettingRow description={$i18n.t('settings.personal.about.seeWhatSNew.description')}>
+			<UserSettingRow>
 				<div slot="label" class="flex flex-col text-xs text-base-600 dark:text-base-400">
 					<div
 						class="flex flex-wrap {($settings?.highContrastMode ?? false)
@@ -104,17 +93,6 @@
 							{/if}
 						{/if}
 					</div>
-
-					<button
-						class="self-start {($settings?.highContrastMode ?? false)
-							? 'inline-flex min-h-6 items-center'
-							: ''} {actionButtonClass}"
-						on:click={() => {
-							showChangelog.set(true);
-						}}
-					>
-						<div>{$i18n.t('settings.personal.about.seeWhatSNew.label')}</div>
-					</button>
 				</div>
 
 				{#if WEBUI_BUILD_CHANNEL === 'main' && $config?.features?.enable_version_update_check}
@@ -141,15 +119,6 @@
 					{$i18n.t('license purchased by')}
 					<span class="capitalize">{$config?.license_metadata?.organization_name}</span>
 				</div>
-			{:else}
-				<div class="flex flex-wrap gap-x-1.5 gap-y-1 text-xs text-base-400 dark:text-base-600">
-					{#each communityLinks as [label, href], idx}
-						{#if idx > 0}<span aria-hidden="true">·</span>{/if}
-						<a class="hover:text-base-700 dark:hover:text-base-400" {href} target="_blank"
-							>{label}</a
-						>
-					{/each}
-				</div>
 			{/if}
 		</UserSettingSection>
 
@@ -163,30 +132,14 @@
 
 		<UserSettingSection>
 			<div class="text-xs text-base-400 dark:text-base-500">
-				{$i18n.t('Emoji graphics provided by')}
-				<a href="https://github.com/jdecked/twemoji" target="_blank">Twemoji</a>, {$i18n.t(
-					'licensed under'
-				)}
-				<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY 4.0</a>.
-			</div>
-
-			<div class="text-xs text-base-400 dark:text-base-500">
-				<!-- LICENSE covers this Open WebUI copyright attribution.
-				Do not alter, remove, obscure, or replace it except as LICENSE permits:
-				https://docs.openwebui.com/license. -->
 				{$i18n.t('Copyright (c)')}
 				{new Date().getFullYear()}
-				<a href="https://openwebui.com" target="_blank" class="underline">Open WebUI Inc.</a>
-				<a href="https://github.com/open-webui/open-webui/blob/main/LICENSE" target="_blank"
-					>{$i18n.t('All rights reserved.')}</a
-				>
+				{$i18n.t('All rights reserved.')}
 			</div>
 
 			<div class="text-xs text-base-400 dark:text-base-500">
 				{$i18n.t('Created by')}
-				<a class="text-base-500 dark:text-base-400" href="https://github.com/tjbck" target="_blank"
-					>Tim J. Baek</a
-				>
+				A.Ostadhossein
 			</div>
 		</UserSettingSection>
 	</div>

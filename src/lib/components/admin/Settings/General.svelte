@@ -11,7 +11,7 @@
 	import Switch from '$lib/components/common/Switch.svelte';
 	import BuildVersion from '$lib/components/common/BuildVersion.svelte';
 	import { WEBUI_BUILD_CHANNEL, WEBUI_VERSION } from '$lib/constants';
-	import { banners as _banners, config, showChangelog } from '$lib/stores';
+	import { banners as _banners, config } from '$lib/stores';
 	import type { Banner } from '$lib/types';
 	import { compareVersion } from '$lib/utils';
 	import { onMount, getContext, tick } from 'svelte';
@@ -211,16 +211,6 @@
 								{/if}
 							{/if}
 						</div>
-
-						<button
-							class="mt-0.5 text-xs text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
-							type="button"
-							on:click={() => {
-								showChangelog.set(true);
-							}}
-						>
-							{$i18n.t('settings.admin.general.seeWhatSNew.label')}
-						</button>
 					</div>
 
 					{#if WEBUI_BUILD_CHANNEL === 'main' && $config?.features?.enable_version_update_check}

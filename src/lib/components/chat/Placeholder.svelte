@@ -16,14 +16,11 @@
 	import { sanitizeResponseContent, extractCurlyBraceWords } from '$lib/utils';
 	import {
 		resolveLocalizedModelDescription,
-		resolveLocalizedModelName,
-		resolveLocalizedModelPromptSuggestions,
-		resolveLocalizedPromptSuggestions
+		resolveLocalizedModelName
 	} from '$lib/utils/localizedContent';
 	import { WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '$lib/constants';
 	import { firstNameOf, getGreeting } from '$lib/utils/greeting';
 
-	import Suggestions from './Suggestions.svelte';
 	import ContinueFolders from './ContinueFolders.svelte';
 	import RecentChats from './RecentChats.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
@@ -113,7 +110,6 @@
 	let selectedModel;
 	let selectedModelName = '';
 	let selectedModelDescription = '';
-	let selectedSuggestionPrompts = [];
 
 	$: models = selectedModels.map((id) => ($_models ?? []).find((m) => m.id === id));
 	$: selectedModel = atSelectedModel ?? models[selectedModelIdx];
@@ -126,21 +122,7 @@
 	$: firstName = firstNameOf($user?.name);
 	$: showGreeting = !!firstName && !selectedModelDescription;
 	$: greeting = getGreeting((key, options) => $i18n.t(key, options), firstName);
-	// The model's own suggestions come first, then recent chats, then the default suggestions.
-	$: modelSuggestionPrompts =
-		resolveLocalizedModelPromptSuggestions(atSelectedModel, $i18n.language) ??
-		resolveLocalizedModelPromptSuggestions(models[selectedModelIdx], $i18n.language);
-	$: showRecentChats = !modelSuggestionPrompts?.length && ($recentChats?.length ?? 0) > 0;
-	// Until recent chats first load, show neither rather than flash the defaults.
-	$: waitingForRecentChats = !modelSuggestionPrompts?.length && $recentChats === null;
-	$: selectedSuggestionPrompts =
-		modelSuggestionPrompts ??
-		resolveLocalizedPromptSuggestions(
-			$config?.default_prompt_suggestions,
-			$config?.default_prompt_suggestions_i18n ?? {},
-			$i18n.language,
-			(key) => $i18n.t(key)
-		);
+	$: showRecentChats = ($recentChats?.length ?? 0) > 0;
 
 	onMount(() => {
 		refreshRecentChats(localStorage.token);
@@ -390,22 +372,13 @@
 		</div>
 
 		<div class="mx-auto max-w-2xl mt-3" in:fade={{ duration: 200, delay: 200 }}>
-			<!-- Held at the height of either list, so the centred composer doesn't jump when it arrives. -->
-			<div class="mx-5 min-h-[10.5rem]">
+			<div class="mx-5">
 				{#if !$temporary}
 					<ContinueFolders />
 				{/if}
 				{#if showRecentChats}
 					<div in:fade={{ duration: 150 }}>
-						<RecentChats chats={$recentChats} showIdentifier={!selectedSuggestionPrompts?.length} />
-					</div>
-				{:else if !waitingForRecentChats}
-					<div in:fade={{ duration: 150 }}>
-						<Suggestions
-							suggestionPrompts={selectedSuggestionPrompts}
-							inputValue={prompt}
-							{onSelect}
-						/>
+						<RecentChats chats={$recentChats} showIdentifier={true} />
 					</div>
 				{/if}
 			</div>
